@@ -83,3 +83,12 @@ Log append-only.
 - **Decisions:** D27; rulings nel ledger (ombre senza `MultiEffect`, spazio della tabella diviso in proporzione invece che tutto a Name, testo QML con rendering nativo).
 - **Follow-up:** prova dell'utente, commit, PR, SP4.
 - **2026-11-08, dopo la prova:** nomi e valori enum senza underscore in stile FM (`humanize`), valori in azzurrino `#a8d4ff`; errori QML in chiusura corretti (modello figlio della vista). `uv run pytest` → 275 passed.
+
+## 2026-11-10 - Claude Code (Opus 5.5) - addio all'interfaccia Qt
+
+- **Trigger:** prova dell'utente: app anonima, apertura a 1211×359, finestra dei filtri che non si ridimensiona, etichette "Ca"/"Pa", hover solo sulla cella, niente righe alternate.
+- **Causa nel processo:** gli screenshot si facevano solo a 1920×1040, mai all'apertura né sui dialoghi; i mockup HTML descrivevano cose che Qt Widgets non rende.
+- **Actions:** cancellati `src/fmxray/ui`, `tests/ui`, `fmxray-gui`, i contratti import-linter su ui/Qt, il passo Qt della CI e il test GUI sul save reale.
+- **Validation:** `uv run pytest` → 165 passed (save reale incluso); ruff, format, mypy, lint-imports (5 contratti) puliti.
+- **Decisions:** D28 (Electron + React + TypeScript, motore Python come processo figlio senza rete).
+- **Follow-up:** `uv remove` lanciati dall'utente; due proposte di design (taste-skill, impeccable); spec e piano.

@@ -1,6 +1,6 @@
 ---
 title: Work Tracker
-updated: 2026-11-07
+updated: 2026-11-10
 sources:
   - wiki/agent/activity.md
   - wiki/agent/handoff.md
@@ -15,7 +15,7 @@ confidence: medium
 
 | Priority | Work item | Status | Owner | Evidence | Next verification |
 | --- | --- | --- | --- | --- | --- |
-| P0 | SP3b design grafico: prova dell'utente, commit, PR | in progress | utente + agent | branch `feat/sp3b-design` | CI verde su Linux e Windows |
+| P0 | App desktop Electron (D28): due proposte di design, poi spec e piano | in progress | utente + agent | branch `feat/electron-app` | design scelto dall'utente |
 
 ## Planned Work
 
@@ -27,6 +27,7 @@ confidence: medium
 
 | Date | Work item | Verification | Evidence |
 | --- | --- | --- | --- |
+| 2026-11-10 | Interfaccia Qt cancellata (`ui/`, `tests/ui`, `fmxray-gui`, contratti import-linter su Qt, passo Qt della CI, test GUI sul save reale) | `uv run pytest` → 165 passed; ruff, mypy, lint-imports (5 contratti) puliti | D28 |
 | 2026-11-08 | SP3b rifinitura visiva: fondo nero e accento `#3ea6ff`, Inter 11pt, tabella a tutta larghezza con pillole e soldi compatti, filtri "CA ≥"/"PA ≥", hover nel foglio di stile, barra laterale sovrapposta, scheda QML con esagono delle 6 aree | `uv run pytest` → 275 passed | [ui](../modules/ui.md) |
 | 2026-11-07 | SP3b: tre proposte (Claude, impeccable, taste-skill), scelta A con accento blu; riordino (2 righe, chip, linguette, barra laterale, testo a Ctrl+K, scheda compatta), icone, font, densità, animazioni | `uv run pytest` → 247 passed | [ui](../modules/ui.md) |
 | 2026-11-07 | SP3 unito in `main` (PR #5) | CI verde | merge `1939639` |

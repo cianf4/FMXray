@@ -18,4 +18,4 @@ confidence: high
 | `fmxray.adapters.parquet_store` | [parquet-store](parquet-store.md) |
 | `fmxray.adapters.sqlite_catalog` | [sqlite-catalog](sqlite-catalog.md) |
 | `fmxray.cli`, `fmxray.bootstrap` | [cli](cli.md) |
-| `fmxray.ui` | [ui](ui.md) |
+| ~~`fmxray.ui`~~ (cancellato il 2026-11-10, D28) | [ui](ui.md), solo storico |

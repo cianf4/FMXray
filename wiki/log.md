@@ -52,3 +52,8 @@ confidence: high
 
 ## [2026-11-08] sync | SP3b rifinitura visiva
 - Aggiornate: modules/ui, project/decisions (D27), status, work-tracker; agent/handoff, activity
+
+## [2026-11-10] sync | 13 pages updated
+- Changed files: rimozione di `src/fmxray/ui`, `tests/ui`, `fmxray-gui`, contratti import-linter su Qt, passo Qt della CI, test GUI sul save reale
+- Pages updated: project/decisions (D28), status, work-tracker; agent/handoff, context, activity; engineering/architecture, testing, development; modules/README, ui (nota di superamento); index; overview-fm-x-ray
+- Follow-ups: `wiki-ingest` quando nasce la pagina dell'app Electron

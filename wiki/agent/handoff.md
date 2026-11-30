@@ -1,6 +1,6 @@
 ---
 title: Agent Handoff
-updated: 2026-11-07
+updated: 2026-11-10
 sources:
   - wiki/agent/activity.md
   - wiki/project/work-tracker.md
@@ -13,18 +13,19 @@ confidence: medium
 
 ## Current Work State
 
-- Status: SP3b sul branch `feat/sp3b-design` (già su origin, PR non ancora aperta); rifinitura visiva del 2026-11-08 implementata e non committata
-- Goal: prova dell'utente (`uv run fmxray-gui`), commit, push, PR
-- Last completed step: Task 7 del [piano di rifinitura](../../docs/superpowers/plans/2026-11-08-sp3b-rifinitura-visiva.md)
-- Current branch: `feat/sp3b-design`
-- Worktree: dirty (rifinitura: `src`, `tests`, `wiki`, spec e piano del 2026-11-08, Inter al posto di Figtree in `src/fmxray/ui/fonts/`)
+- Status: interfaccia Qt cancellata (D28); la nuova sarà un'app desktop Electron + React + TypeScript con il motore Python dentro
+- Goal: due proposte di design (una con taste-skill, una con impeccable), scelta dell'utente, poi spec e piano
+- Last completed step: rimozione di `ui/`, `tests/ui`, `fmxray-gui`, contratti Qt e passo Qt della CI (165 test verdi)
+- Current branch: `feat/electron-app` (creato dall'utente da `feat/sp3b-design`, che resta su origin senza PR)
+- Worktree: dirty (rimozione della UI Qt e wiki, da committare; `uv remove pyside6 qtawesome` e `uv remove --dev pytest-qt` li lancia l'utente)
 
 ## Baton For Next Coding Agent
 
 | Order | Task | Start files | Done when | Verification command | Notes / blockers |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Prova dell'utente, commit e PR di SP3b | [ui](../modules/ui.md), `local/pr-sp3b.md` | PR aperta, CI verde | `gh pr checks` | la scheda è QML: se su un PC non si vede, guardare l'errore mostrato nella scheda |
-| 2 | SP4 storico e newgen: brainstorming | spec madre §9, §12 | spec SP4 approvata | Not verified - documento | V5/V7 servono un nuovo `Roma.fm` |
+| 1 | Due proposte di design per l'app Electron (taste-skill e impeccable) | [decisioni](../project/decisions.md) D28 | l'utente sceglie | screenshot nel browser | i vecchi mockup di SP3b non si riusano; il design deve essere bello, non solo colorato |
+| 2 | Spec e piano dell'app Electron | spec madre, D28 | spec e piano approvati | Not verified - documento | motore Python come processo figlio senza rete; installer Linux e Windows |
+| 3 | SP4 storico e newgen | spec madre §9, §12 | spec SP4 approvata | Not verified - documento | V5/V7 servono un nuovo `Roma.fm` |
 
 ## Blockers
 
@@ -43,10 +44,13 @@ confidence: medium
 
 | Command | Directory | Result | Evidence / notes |
 | --- | --- | --- | --- |
-| `uv run pytest` | repo | 209 passed | save reale incluso (2026-11-06) |
+| `uv run pytest` | repo | 165 passed | save reale incluso, dopo la rimozione della UI Qt (2026-11-10) |
 | `uv run fmxray search "finishng>15" --career Roma` | repo | exit 1, suggerisce `finishing` | criterio 3 della spec SP2 |
 
 ## Do Not Redo
+
+- Interfaccia in Qt (Widgets o QML) e i mockup HTML di SP3b: abbandonati (D28).
+- Mai dire "fatto" su una schermata senza screenshot dell'app vera all'apertura, a 1280×720 e con ogni dialogo aperto: in SP3b i bug sono sfuggiti perché si guardava solo 1920×1040.
 
 - Ricerca online su fmsave, tool esistenti, FM-Arena, FM27: è in [fmsave](../reference/fmsave.md) e [prior art](../reference/prior-art.md).
 - Decisione fmsave contro parser proprio: presa (D2–D4).

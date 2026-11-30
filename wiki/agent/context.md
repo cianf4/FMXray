@@ -1,6 +1,6 @@
 ---
 title: Agent Context
-updated: 2026-11-06
+updated: 2026-11-10
 sources:
   - wiki/index.md
   - wiki/project/decisions.md
@@ -16,8 +16,8 @@ confidence: medium
 
 - Project: FM X-Ray
 - Purpose: scouting tool personale e in sola lettura per FM27 (FM26 nei limiti di fmsave) che legge i save e mostra tutto il database giocatori, compresi CA, PA e hidden. Fonte: [project brief](../project-docs/project-brief.md)
-- Current status: SP1 e SP2 chiusi in `main`; SP3 (interfaccia) in brainstorming ([stato](../project/status.md))
-- Primary languages/frameworks: Python 3.14, fmsave 0.9.3, Polars 2.x, SQLite; UI PySide6 da SP3
+- Current status: motore Python e CLI chiusi (SP1, SP2); interfaccia Qt cancellata il 2026-11-10, nuova app Electron in design ([stato](../project/status.md))
+- Primary languages/frameworks: Python 3.14, fmsave 0.9.3, Polars 2.x, SQLite; interfaccia futura Electron + React + TypeScript (D28)
 - Main runtime/deploy target: app desktop locale, Windows e Linux
 
 ## Architecture At A Glance
@@ -36,6 +36,7 @@ confidence: medium
 - Documentazione in italiano, codice in inglese - Source: D8
 - Niente `git commit`/`push` né `pip`/`uv` install automatici: stampare il comando per l'utente - Source: CLAUDE.md dell'utente
 - Niente API indovinate: verificare sulla documentazione - Source: CLAUDE.md dell'utente
+- Un'interfaccia si verifica sull'app vera, con screenshot all'apertura, a 1280×720 e con ogni dialogo aperto, prima di dire "fatto" - Source: D28
 - Regole di lavoro complete (comandi, git, branch, comunicazione): `CLAUDE.md` alla radice del repo
 
 ## Core Commands

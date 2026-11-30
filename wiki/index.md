@@ -43,7 +43,7 @@ confidence: high
 | [parquet-store](modules/parquet-store.md) | snapshot su Parquet |
 | [sqlite-catalog](modules/sqlite-catalog.md) | catalogo su SQLite |
 | [cli](modules/cli.md) | comandi e composition root |
-| [ui](modules/ui.md) | finestra PySide6, filtri, watcher |
+| [ui](modules/ui.md) | storico: interfaccia Qt cancellata il 2026-11-10 (D28) |
 
 ## Project
 

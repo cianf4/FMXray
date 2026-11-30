@@ -13,6 +13,8 @@ source_commit: unknown
 confidence: high
 ---
 
+> **Superata (2026-11-10, D28):** l'interfaccia Qt descritta qui è stata cancellata dal codice. La pagina resta come storico; la nuova interfaccia sarà un'app Electron.
+
 # Modulo ui (interfaccia desktop)
 
 ## Purpose
