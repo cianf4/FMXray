@@ -6,7 +6,10 @@
 
 web
 
-Desktop app in PySide6 (Qt Widgets) for Windows and Linux; design proposals are HTML mockups limited to what Qt Style Sheets can render.
+Desktop app for Windows and Linux, installed and launched like any program: Electron with a React + TypeScript interface; the existing Python engine (import, search, saved searches) runs inside the app as a child process, with no network and no local server (decision D28, 2026-11-10). The Qt interface was abandoned.
+
+## Stack
+Electron + React + TypeScript for the interface (chosen by Claude on the user's request, React for its data-grid ecosystem); Python 3.14 engine with fmsave, Polars, SQLite.
 
 ## Users
 One person, the developer-player: a Football Manager 27 player who runs a single-player career and keeps FM X-Ray open on a second monitor while FM is on the first. The job: find players worth signing or watching by filtering the whole database, including values FM hides.
@@ -32,4 +35,5 @@ No real game data may appear in design work: mockups use invented names and numb
 - The table is the product: everything else serves finding and reading players.
 - Numbers first: attributes, CA/PA and money must read at a glance.
 - Never claim certainty the data does not have (unconfirmed and estimated values stay recognisable).
-- Calm next to FM: the second screen must not compete with the game.
+- Calm next to FM: the second screen must not compete with the game, but never anonymous: the user rejected a grey, colourless table.
+- What ships is what was approved: designs are judged as working screens at the real window sizes (first opening, 1280×720, every dialog), not as pictures.
