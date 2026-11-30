@@ -1,6 +1,6 @@
 ---
 title: Decisioni
-updated: 2026-11-03
+updated: 2026-11-30
 sources:
   - docs/superpowers/specs/2026-11-03-fm-x-ray-design.md
   - https://github.com/rhiever/fmsave
@@ -44,8 +44,10 @@ Prese dall'utente durante il brainstorming (2026-10-31 → 2026-11-03). Dettagli
 | D27 | Dopo la prova: fondo nero neutro e accento **`#3ea6ff`**, **Inter 11pt** al posto di Figtree, **scheda del giocatore in Qt Quick (QML)** dentro la finestra a widget, con l'**esagono delle 6 aree** (medie degli attributi, calcolate in `domain/profile.py`) | il blu sembrava spento sul fondo blu-ardesia, il testo sgranato (Qt ignora il 115% di GNOME), le animazioni dei widget scattavano; QML anima sulla GPU | spec rifinitura visiva SP3b (2026-11-08) |
 | D25 | `App` in `application`; l'import gira in un thread con adattatori propri (`import_factory`); il watcher interroga la cartella ogni 500 ms | SQLite non condivide connessioni tra thread; stesso comportamento su Windows, Linux e Proton | piano SP3 |
 | D28 | (2026-11-10) **Interfaccia Qt abbandonata e cancellata** (`src/fmxray/ui`, `tests/ui`, `fmxray-gui`, PySide6, QtAwesome, pytest-qt); il branch `feat/sp3b-design` non diventa una PR. Nuova interfaccia: **app desktop Electron con React + TypeScript**. Il **motore Python** attuale (domain, application, adapters) sta dentro l'app: Electron lo avvia come processo figlio e gli parla senza rete. Supera D10, D24, D26, D27 | dopo SP3b l'app restava anonima e con bug che l'utente ha trovato in pochi minuti (apertura a 1211×359, finestra dei filtri non ridimensionabile con etichette "Ca"/"Pa", hover solo sulla cella, niente righe alternate); Qt Widgets non rende quello che i mockup HTML mostravano, mentre Electron usa lo stesso motore dei mockup | scelta dell'utente, 2026-11-10 |
+| D29 | (2026-11-16) Design dell'app Electron: **proposta 2, "grafica TV"** (impeccable). Stile in [DESIGN.md](../../DESIGN.md), mockup funzionante in [docs/design/mockup](../../docs/design/mockup/index.html), che è l'unica copia valida | scelta dell'utente tra due proposte (taste-skill, impeccable) | [spec SP3c](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) |
+| D30 | (2026-11-16) **SP3c = app completa**, poi **SP3d = installer**. Codice in `app/`, nello stesso repo. `fmxray engine` sempre acceso, messaggi JSON una riga alla volta su stdin/stdout, senza rete. Per l'interfaccia **solo unit test**; prima di ogni "fatto" Claude prova l'app vera a mano | scelte dell'utente da opzioni con pro e contro | [spec SP3c](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) |
 
 ## Ancora da decidere
 
-- Design della nuova app (due proposte: taste-skill e impeccable), poi spec e piano del sottoprogetto Electron.
+- Approvazione della [spec SP3c](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) e scelte S1–S5 del suo §13 (significato di NEW, colore dei club, parole libere nella ricerca, viste personali, densità compatta).
 - Come impacchettare il motore Python nell'installer (PyInstaller dentro electron-builder o altro): nella spec.

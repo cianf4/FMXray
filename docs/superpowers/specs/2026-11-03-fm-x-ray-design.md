@@ -153,6 +153,8 @@ flowchart TB
 
 ## 8. Interfaccia
 
+> **Superata in parte (D28–D30):** niente PySide6. L'interfaccia è un'app Electron descritta nella [spec SP3c](2026-11-30-sp3c-app-electron-design.md). Restano validi scheda completa, segni di affidabilità, copia del nome e testi in inglese.
+
 - **PySide6 + Qt Widgets**, finestra pensata per il secondo schermo.
 - Tabella su `QAbstractTableModel` sopra il DataFrame: ordinamento e filtri li fa Polars, la vista disegna solo le righe visibili.
 - Scheda giocatore con tutti i campi, raggruppati come nel catalogo.
@@ -176,6 +178,8 @@ flowchart TB
 
 ## 11. Strumenti, test, CI, distribuzione
 
+> **Aggiornata da D28–D30:** pytest-qt non c'è più. Strumenti e test dell'app sono nella [spec SP3c](2026-11-30-sp3c-app-electron-design.md); gli installer sono in SP3d.
+
 - **uv** (progetto, lock, `uv run`); **Python 3.13** se PySide6, Polars e fmsave lo supportano, altrimenti 3.12 (verifica in SP1).
 - **Ruff** (lint e formato), **mypy strict**, **pytest**, **pytest-qt**, **Hypothesis**.
 - **Test su tre livelli:**
@@ -192,7 +196,9 @@ flowchart TB
 1. **Fondamenta:** progetto uv, strumenti, CI, layout dei pacchetti con regole di import, catalogo dei campi, adattatore fmsave, snapshot Parquet, catalogo SQLite, `fmxray import`; verifiche V1–V7.
 2. **Motore di ricerca:** Specification → Polars, ordinamento, ricerche salvate, barra a testo, export CSV. Senza UI.
 3. **Interfaccia della Fase 1:** mockup, finestra principale, tabella, pannello filtri, scheda giocatore, segni di affidabilità, aggiornamento automatico.
-   - **3b. Design grafico** (deciso il 2026-11-06): tre proposte di stile (di Claude, con impeccable, con taste-skill) applicate ai token del tema di SP3.
+   - **3b. Design grafico** (deciso il 2026-11-06): tre proposte di stile (di Claude, con impeccable, con taste-skill) applicate ai token del tema di SP3. Abbandonato il 2026-11-10 (D28).
+   - **3c. App desktop Electron** (D28–D30): [spec](2026-11-30-sp3c-app-electron-design.md).
+   - **3d. Installer** dell'app per Linux e Windows (D30), che anticipa il punto 8.
 4. **Storico e newgen:** sfoltimento, crescita, progress rate, newgen, watchlist.
 5. **Rating per ruolo:** profili TOML, valori di partenza, editor.
 6. **Proiezioni e rating futuro.**

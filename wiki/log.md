@@ -57,3 +57,8 @@ confidence: high
 - Changed files: rimozione di `src/fmxray/ui`, `tests/ui`, `fmxray-gui`, contratti import-linter su Qt, passo Qt della CI, test GUI sul save reale
 - Pages updated: project/decisions (D28), status, work-tracker; agent/handoff, context, activity; engineering/architecture, testing, development; modules/README, ui (nota di superamento); index; overview-fm-x-ray
 - Follow-ups: `wiki-ingest` quando nasce la pagina dell'app Electron
+
+## [2026-11-30] sync | mockup corretto e spec SP3c
+- Changed files: DESIGN.md, docs/design/mockup, spec SP3c (nuova), spec madre (rimandi)
+- Pages updated: project/decisions (D29, D30), status, work-tracker; agent/handoff, context, activity
+- Follow-ups: approvazione della spec e scelte S1–S5; `wiki-ingest` per la pagina dell'app quando esiste il codice

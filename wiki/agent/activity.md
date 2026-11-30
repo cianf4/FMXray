@@ -92,3 +92,12 @@ Log append-only.
 - **Validation:** `uv run pytest` → 165 passed (save reale incluso); ruff, format, mypy, lint-imports (5 contratti) puliti.
 - **Decisions:** D28 (Electron + React + TypeScript, motore Python come processo figlio senza rete).
 - **Follow-up:** `uv remove` lanciati dall'utente; due proposte di design (taste-skill, impeccable); spec e piano.
+
+## 2026-11-30 - Claude Code (Opus 5.5) - mockup provato davvero e spec SP3c
+
+- **Trigger:** ripresa del lavoro; l'utente aveva scelto la proposta 2 il 2026-11-16.
+- **Correzione di quanto detto il 2026-11-16:** gli screenshot a 1920×1080 e con Ctrl+K erano stati dichiarati guardati ma non erano mai stati aperti, e le animazioni non erano mai state viste in movimento.
+- **Actions:** mockup provato in un browser pilotato. Corretti: "1 NEW" a 2,27:1; Ctrl+K che ignorava il nome; lista che scappava scorrendo (scroll anchoring); animazione del riordino cancellata; vista Contract tagliata; campo dei filtri tagliato; linguette della scheda sotto il bordo; cassetto più stretto della scheda; puntini di Barlow sotto i 15 px. Un difetto introdotto durante le correzioni (etichette del radar a circa 9 px) è stato trovato e corretto. Mockup confrontato con `PLAYER_CATALOG` e motore misurato sul save reale.
+- **Validation:** `uv run pytest` → 165 passed senza Qt; controlli del browser senza problemi rimasti, 162 dimensioni di finestra provate. L'app Electron non esiste ancora; su Windows non è stato verificato niente.
+- **Decisions:** D29 e D30 (dell'utente, 2026-11-16).
+- **Follow-up:** approvazione della spec e scelte S1–S5, poi il piano.

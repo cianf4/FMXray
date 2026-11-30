@@ -1,6 +1,6 @@
 ---
 title: Stato del progetto
-updated: 2026-11-10
+updated: 2026-11-30
 sources:
   - brainstorming 2026-10-31
 source_commit: unknown
@@ -15,7 +15,8 @@ confidence: medium
 - **SP3 (interfaccia della Fase 1):** chiuso (PR #5).
 - **SP3b (design grafico in Qt):** abbandonato il 2026-11-10 dopo la prova dell'utente (D28); il branch `feat/sp3b-design` resta su origin senza PR.
 - **Interfaccia Qt:** cancellata il 2026-11-10 (codice, test, dipendenze). Restano il motore Python e la CLI: `uv run pytest` → 165 passed, save reale incluso.
-- **Prossimo passo:** app desktop Electron + React + TypeScript con il motore Python dentro (D28): due proposte di design (taste-skill, impeccable), poi spec e piano; SP4 dopo.
+- **Design dell'app Electron:** scelta la proposta 2 (D29). Il 2026-11-30 il mockup è stato provato in un browser vero e corretto (contrasto, Ctrl+K, scorrimento, riordino, finestre piccole, puntini di Barlow).
+- **Prossimo passo:** approvazione della [spec SP3c](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) (D30), poi il piano; dopo SP3d (installer) e SP4.
 - **In attesa dall'utente:** V1/V4 dopo l'uscita di FM27 (2026-11-10); un nuovo `Roma.fm` per V5/V7 (SP4).
 
 Dettaglio del lavoro: [work tracker](work-tracker.md).
