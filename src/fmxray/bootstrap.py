@@ -73,10 +73,3 @@ def build_app(data_dir: Path, source: SaveSource | None = None) -> App:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
     return run(arguments, lambda data_dir: build_app(resolve_data_dir(data_dir, os.environ)))
-
-
-def gui_main(argv: Sequence[str] | None = None) -> int:
-    from fmxray.ui.run import run_gui  # Qt is loaded only for the GUI
-
-    arguments = sys.argv if argv is None else argv
-    return run_gui(build_app(resolve_data_dir(None, os.environ)), arguments)
