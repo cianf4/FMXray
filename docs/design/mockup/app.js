@@ -8,6 +8,8 @@
   const ease = (t) => 1 - Math.pow(1 - t, 4);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+  const count = (n) => `${nf.format(n)} ${n === 1 ? "player" : "players"}`;
+
   // ---------- state ----------
   const blank = () => ({ ageMin: null, ageMax: null, caMin: null, paMin: null, paMax: null, positions: new Set(), onlyNew: false, attrMin: {}, text: "" });
   const S = { ...blank(), ageMax: 19, paMin: 170, mode: "board", view: "General", sort: { key: "pa", dir: -1 }, selected: null, cardTab: "Attributes" };
@@ -169,7 +171,6 @@
     const cols = VIEWS[S.view], template = cols.map((c) => c.width).join(" ");
     if (reset) {
       const before = animate ? snapshot() : null;
-      const scroll = table.scrollTop;
       table.innerHTML = `<div class="tr thead" style="grid-template-columns:${template}">${cols.map((c) => `<div class="${c.cls} ${c.key === S.sort.key ? "sorted" : ""} ${c.key === S.sort.key && S.sort.dir > 0 ? "up" : ""}" data-k="${c.key}" title="${c.full || c.title}">${c.title}</div>`).join("")}</div><div id="spacer"></div><div id="rowsBox"></div><div id="tail"></div>`;
       table.dataset.template = template;
       table.querySelectorAll(".thead > div").forEach((h) => h.addEventListener("click", () => {
@@ -177,7 +178,7 @@
         S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : (k === "name" || k === "club" ? 1 : -1) };
         sortRows(); renderList(true, true);
       }));
-      table.scrollTop = animate ? scroll : 0;
+      table.scrollTop = 0;  // a new order or filter is read from the top
       paintRows(before);
       return;
     }
@@ -188,11 +189,14 @@
     table.querySelectorAll(".row").forEach((r) => m.set(r.dataset.u, r.getBoundingClientRect().top));
     return m;
   }
-  function paintRows(before) {
+  let painted = "";  // the row range on screen
+  function paintRows(before, onScroll) {
     if (table.hidden) return;
     const cols = VIEWS[S.view], template = table.dataset.template;
     const first = Math.max(0, Math.floor(Math.max(0, table.scrollTop - HEAD) / ROW) - 6);
     const last = Math.min(rows.length, first + Math.ceil(table.clientHeight / ROW) + 12);
+    if (onScroll && painted === `${first}:${last}`) return;
+    painted = `${first}:${last}`;
     $("spacer").style.height = `${first * ROW}px`; $("tail").style.height = `${(rows.length - last) * ROW}px`;
     if (!rows.length) { $("rowsBox").innerHTML = `<div class="empty">No player matches. Loosen the age or PA, or clear the positions.</div>`; return; }
     let html = "";
@@ -211,7 +215,7 @@
       });
     }
   }
-  table.addEventListener("scroll", () => requestAnimationFrame(() => paintRows()), { passive: true });
+  table.addEventListener("scroll", () => requestAnimationFrame(() => paintRows(undefined, true)), { passive: true });
   table.addEventListener("click", (e) => { const r = e.target.closest(".row"); if (r) select(+r.dataset.u); });
   table.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -370,9 +374,13 @@
     };
     requestAnimationFrame(step);
   }
+  let hexNames = [];
   function drawHex(vals, names) {
     const svg = $("hex"); if (!svg) return;
-    const cx = 220, cy = 144, R = 94;
+    hexNames = names;
+    // short windows: a smaller hexagon with one-line labels, never smaller text
+    const H = svg.clientHeight || 292, short = H < 240, cx = 220, cy = short ? H / 2 : 144, R = short ? H / 2 - 28 : 94;
+    svg.setAttribute("viewBox", `0 0 440 ${H}`);
     const pt = (i, v) => { const a = (Math.PI / 3) * i - Math.PI / 2, r = (R * Math.max(0, v)) / 20; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
     const ring = (v) => [0, 1, 2, 3, 4, 5].map((i) => pt(i, v).join(",")).join(" ");
     let s = "";
@@ -382,6 +390,7 @@
     vals.forEach((v, i) => { const [x, y] = pt(i, v); s += `<circle cx="${x}" cy="${y}" r="3.5" fill="#19d3c5"/>`; });
     names.forEach((n, i) => {
       const [x, y] = pt(i, 24.6), anchor = Math.abs(x - cx) < 4 ? "middle" : x > cx ? "start" : "end", dy = i === 0 ? -10 : i === 3 ? 6 : -4;
+      if (short) { s += `<text x="${x}" y="${y + 5}" text-anchor="${anchor}" fill="#a9b3c1" font-size="14" font-weight="600" letter-spacing="1">${n.toUpperCase()} <tspan fill="#f3f6f9" font-size="16" font-weight="700" letter-spacing="0">${vals[i].toFixed(1)}</tspan></text>`; return; }
       s += `<text x="${x}" y="${y + dy}" text-anchor="${anchor}" fill="#a9b3c1" font-size="14" font-weight="600" letter-spacing="1">${n.toUpperCase()}</text><text x="${x}" y="${y + dy + 18}" text-anchor="${anchor}" fill="#f3f6f9" font-size="19" font-weight="700" style="font-variant-numeric:tabular-nums">${vals[i].toFixed(1)}</text>`;
     });
     svg.innerHTML = s;
@@ -430,7 +439,7 @@
       if (inp.dataset.src === "attr") { if (n) S.attrMin[inp.dataset.k] = Math.min(20, n); else delete S.attrMin[inp.dataset.k]; } else S[inp.dataset.k] = n;
       map.clearBrush(); apply({ keepSelection: true });
     }));
-    $("dRes").innerHTML = `<b class="num">${nf.format(rows.length)}</b> players match`;
+    $("dRes").innerHTML = `<b class="num">${nf.format(rows.length)}</b> ${rows.length === 1 ? "player matches" : "players match"}`;
   }
 
   // ---------- command bar ----------
@@ -452,16 +461,15 @@
       } else if (pm) { ok = true; pm[1].toUpperCase().split(",").filter((p) => D.POSITIONS.includes(p)).forEach((p) => st.positions.add(p)); }
       else words.push(tok);
     }
-    return { st, ok, text: words.join(" ") };
+    st.text = words.join(" ");
+    return { st, ok };
   }
   function renderCmd() {
-    const q = cmdInput.value, { st, ok, text } = parse(q); items = [];
-    if (ok) items.push({ html: `Apply filter <b>${esc(q.trim())}</b><span class="meta num">${nf.format(matches(st).length)} players</span>`, run: () => { Object.assign(S, st); map.clearBrush(); apply(); } });
-    if (text.length >= 2) {
-      const needle = fold(text), ni = nameIndex(), found = [];
-      for (let i = 0; i < D.TOTAL && found.length < 7; i++) if (ni[i].includes(needle)) found.push(i);
-      found.sort((a, b) => D.pa[b] - D.pa[a]);
-      for (const u of found) items.push({ group: "Players", html: `${D.nameOf(u)}<span class="meta num">${D.age[u]} · ${D.CLUBS[D.club[u]]} · PA ${D.pa[u]}</span>`, run: () => { Object.assign(S, stateFrom({ text: D.nameOf(u) })); apply(); select(u); } });
+    const q = cmdInput.value, { st, ok } = parse(q); items = [];
+    if (ok) items.push({ html: `Apply filter <b>${esc(q.trim())}</b><span class="meta num">${count(matches(st).length)}</span>`, run: () => { Object.assign(S, st); map.clearBrush(); apply(); } });
+    if (st.text.length >= 2) {
+      const found = matches(st).sort((a, b) => D.pa[b] - D.pa[a]).slice(0, 7);
+      for (const u of found) items.push({ group: "Players", html: `${D.nameOf(u)}<span class="meta num">${D.age[u]} · ${D.CLUBS[D.club[u]]} · PA ${D.pa[u]}</span>`, run: () => { Object.assign(S, stateFrom({ text: D.nameOf(u) })); map.clearBrush(); apply(); select(u); } });
     }
     if (!q.trim()) SAVED.forEach((s) => items.push({ group: "Saved searches", html: s.name, run: () => { Object.assign(S, stateFrom(s.state)); map.clearBrush(); apply(); } }));
     idx = 0; let html = "", g0 = null;
@@ -471,7 +479,7 @@
   }
   cmdInput.addEventListener("input", renderCmd);
   cmdInput.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); idx = (idx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % Math.max(1, items.length); cmdList.querySelectorAll(".cmd-i").forEach((el) => el.setAttribute("aria-selected", +el.dataset.i === idx)); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); idx = (idx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % Math.max(1, items.length); cmdList.querySelectorAll(".cmd-i").forEach((el) => { const on = +el.dataset.i === idx; el.setAttribute("aria-selected", on); if (on) el.scrollIntoView({ block: "nearest" }); }); }
     if (e.key === "Enter" && items[idx]) { items[idx].run(); cmd.close(); }
   });
 
@@ -486,5 +494,5 @@
   if (h.has("saved")) setFlyout(true);
   if (h.get("filters")) openDrawer(h.get("filters"));
   if (h.get("cmd") != null) { openCmd(); cmdInput.value = h.get("cmd"); renderCmd(); }
-  addEventListener("resize", () => paintRows());
+  addEventListener("resize", () => { paintRows(); if (shown) drawHex(shown.areas, hexNames); });
 })();

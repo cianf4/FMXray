@@ -57,6 +57,11 @@ typography:
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
+  action:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: "20px"
 rounded:
   sm: "4px"
   md: "6px"
@@ -71,6 +76,7 @@ components:
   button-primary:
     backgroundColor: "{colors.broadcast-teal}"
     textColor: "{colors.teal-ink}"
+    typography: "{typography.action}"
     rounded: "{rounded.md}"
     padding: "0 16px"
     height: "36px"
@@ -160,13 +166,16 @@ Studio quasi nero con un solo colore di marca, il teal da diretta, più due colo
 - **Title** (700, 18px, 1, 0.06em): linguette, nomi nel tabellone (nome in 500, cognome in 700 maiuscolo), blocchi PA.
 - **Label** (600, 13px, 0.08em, maiuscolo): intestazioni di colonna, etichette dei filtri, tag NEW e posizioni.
 - **Body** (400, 14px, 20px): testo d'interfaccia, club, campi.
+- **Action** (500-600, 15px, 20px): pulsanti e valori in evidenza scritti in Barlow.
 
 ### Named Rules
 **La regola delle cifre in fila.** Ogni numero che si confronta in colonna usa cifre tabulari ed è allineato a destra.
 
+**La regola dei puntini.** Barlow in peso 500 o 600 non scende mai sotto i 15px: a 13-14px i puntini delle "i" si fondono con l'asta ("fIlters", "RIght"). In peso 400 resta leggibile anche a 13px.
+
 ## Layout
 
-Finestra desktop da 1280×720 in su. Binario laterale da 56px (Players, Saved searches, Careers, Settings), barra in alto da 56px, striscia dei filtri da 56px, poi l'area di lavoro con margine di 16px: il tabellone a sinistra (il resto) e la card a destra (40%, minimo 440px), separati da 12px. Il tabellone ha due modi, Board e Map, nello stesso pannello. I filtri completi scorrono come cassetto sopra la card e lasciano il tabellone vivo. Le ricerche salvate scorrono dal binario e partono chiuse. Sotto 1360px spariscono i testi secondari della barra e del conteggio; il layout non cambia struttura fino a 1100px.
+Finestra desktop da 1280×720 in su. Binario laterale da 56px (Players, Saved searches, Careers, Settings), barra in alto da 56px, striscia dei filtri da 56px, poi l'area di lavoro con margine di 16px: il tabellone a sinistra (il resto) e la card a destra (40%, minimo 440px), separati da 12px. Il tabellone ha due modi, Board e Map, nello stesso pannello. I filtri completi scorrono come cassetto sopra la card e lasciano il tabellone vivo. Le ricerche salvate scorrono dal binario e partono chiuse. Sotto 1440px si stringono le linguette, così tutte e sette le viste restano raggiungibili; sotto 1360px spariscono i testi secondari della barra e del conteggio. Sotto 800px di altezza si accorcia il radar, così le linguette della card restano visibili, e il campo dei filtri si vede sempre per intero. Il cassetto dei filtri copre esattamente la card. Il layout non cambia struttura fino a 1100px. Un nuovo ordine o un nuovo filtro riporta il tabellone in cima.
 
 ## Elevation & Depth
 
