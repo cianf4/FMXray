@@ -171,7 +171,7 @@ Studio quasi nero con un solo colore di marca, il teal da diretta, più due colo
 ### Named Rules
 **La regola delle cifre in fila.** Ogni numero che si confronta in colonna usa cifre tabulari ed è allineato a destra.
 
-**La regola dei puntini.** Barlow in peso 500 o 600 non scende mai sotto i 15px: a 13-14px i puntini delle "i" si fondono con l'asta ("fIlters", "RIght"). In peso 400 resta leggibile anche a 13px.
+**La regola dei puntini.** Barlow in peso 500 o 600 non scende mai sotto i 15px: a 13-14px i puntini delle "i" si fondono con l'asta ("fIlters", "RIght"). In peso 400 resta leggibile anche a 13px. Nell'app nessun testo scende sotto i 12px, e nel radar sotto i 13px.
 
 ## Layout
 

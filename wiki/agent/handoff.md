@@ -13,9 +13,9 @@ confidence: medium
 
 ## Current Work State
 
-- Status: spec SP3c (app Electron) scritta, **in attesa di approvazione dell'utente**; niente codice in `app/`
-- Goal: approvazione della spec e scelte S1–S5, poi il piano con `writing-plans`
-- Last completed step: mockup della proposta 2 provato e corretto, [spec SP3c](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) (2026-11-30)
+- Status: spec SP3c **approvata** (D31); piano SP3c scritto, **in attesa di approvazione dell'utente**; niente codice in `app/` e niente dipendenze npm installate
+- Goal: approvazione del piano, poi la tappa A (Task 1–7, motore) con `executing-plans` inline e senza sotto-agenti
+- Last completed step: [piano SP3c](../../docs/superpowers/plans/2026-11-30-sp3c-app-electron.md): 17 task in 4 tappe, con una pausa per l'utente a ogni tappa
 - Current branch: `feat/electron-app`, pubblicato su origin, senza PR
 - Worktree: controllare con `git status`; `.claude/launch.json` è locale e resta fuori dai commit
 
@@ -23,8 +23,8 @@ confidence: medium
 
 | Order | Task | Start files | Done when | Verification command | Notes / blockers |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Approvazione della spec SP3c e scelte S1–S5 | [spec](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) §13 | l'utente approva | Not verified - documento | S3-A cambia la grammatica di SP2 |
-| 2 | Piano SP3c (`writing-plans`) | spec SP3c, [DESIGN.md](../../DESIGN.md), [mockup](../../docs/design/mockup/index.html) | piano approvato | Not verified - documento | verificare le versioni npm **prima** di chiedere installazioni |
+| 1 | Approvazione del piano SP3c | [piano](../../docs/superpowers/plans/2026-11-30-sp3c-app-electron.md), [spec](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) | l'utente approva | Not verified - documento | esecuzione inline già scelta |
+| 2 | Tappa A, Task 1–7: motore e protocollo | [piano](../../docs/superpowers/plans/2026-11-30-sp3c-app-electron.md), `src/fmxray/domain/`, `src/fmxray/application/` | tappa A chiusa, con le misure | suite Python completa | nessuna installazione fino al Task 8 |
 | 3 | SP4 storico e newgen | spec madre §9, §12 | spec SP4 approvata | Not verified - documento | V5/V7 servono un nuovo `Roma.fm` |
 
 ## Blockers
@@ -48,6 +48,9 @@ confidence: medium
 | `uv run fmxray search "finishng>15" --career Roma` | repo | exit 1, suggerisce `finishing` | criterio 3 della spec SP2 |
 
 ## Do Not Redo
+
+- Verifica delle dipendenze npm: fatta il 2026-11-30 (spec §10). Si rifà solo il controllo finale nel Task 8.
+- Chiudere il browser di prova con `kill()`: lascia processi aperti (325 il 2026-11-30). Usare `Browser.close` e poi controllare che non ne resti nessuno.
 
 - Interfaccia in Qt (Widgets o QML) e i mockup HTML di SP3b: abbandonati (D28).
 - Mai dire "fatto" su una schermata senza screenshot dell'app vera all'apertura, a 1280×720 e con ogni dialogo aperto: in SP3b i bug sono sfuggiti perché si guardava solo 1920×1040.

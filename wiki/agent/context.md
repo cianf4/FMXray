@@ -16,7 +16,7 @@ confidence: medium
 
 - Project: FM X-Ray
 - Purpose: scouting tool personale e in sola lettura per FM27 (FM26 nei limiti di fmsave) che legge i save e mostra tutto il database giocatori, compresi CA, PA e hidden. Fonte: [project brief](../project-docs/project-brief.md)
-- Current status: motore Python e CLI chiusi (SP1, SP2); interfaccia Qt cancellata il 2026-11-10; design dell'app Electron scelto (D29), spec SP3c in attesa di approvazione ([stato](../project/status.md))
+- Current status: motore Python e CLI chiusi (SP1, SP2); interfaccia Qt cancellata il 2026-11-10; design dell'app Electron scelto (D29), spec SP3c approvata (D31), piano in attesa di approvazione ([stato](../project/status.md))
 - Primary languages/frameworks: Python 3.14, fmsave 0.9.3, Polars 2.x, SQLite; interfaccia futura Electron + React + TypeScript (D28)
 - Main runtime/deploy target: app desktop locale, Windows e Linux
 

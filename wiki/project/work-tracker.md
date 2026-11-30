@@ -15,7 +15,7 @@ confidence: medium
 
 | Priority | Work item | Status | Owner | Evidence | Next verification |
 | --- | --- | --- | --- | --- | --- |
-| P0 | SP3c, app desktop Electron (D28–D30): spec in attesa di approvazione, poi il piano | in progress | utente + agent | branch `feat/electron-app`, [spec](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md) | l'utente approva la spec e le scelte S1–S5 |
+| P0 | SP3c, app desktop Electron (D28–D31): spec approvata, piano in attesa di approvazione | in progress | utente + agent | branch `feat/electron-app`, [spec](../../docs/superpowers/specs/2026-11-30-sp3c-app-electron-design.md), [piano](../../docs/superpowers/plans/2026-11-30-sp3c-app-electron.md) | l'utente approva il piano; poi tappa A |
 
 ## Planned Work
 

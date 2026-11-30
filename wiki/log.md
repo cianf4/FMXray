@@ -62,3 +62,8 @@ confidence: high
 - Changed files: DESIGN.md, docs/design/mockup, spec SP3c (nuova), spec madre (rimandi)
 - Pages updated: project/decisions (D29, D30), status, work-tracker; agent/handoff, context, activity
 - Follow-ups: approvazione della spec e scelte S1–S5; `wiki-ingest` per la pagina dell'app quando esiste il codice
+
+## [2026-11-30] sync | spec SP3c approvata e piano
+- Changed files: spec SP3c (scelte S1–S6, dipendenze, 24 etichette), piano SP3c (nuovo), DESIGN.md (testo minimo)
+- Pages updated: project/decisions (D31), status, work-tracker; agent/handoff, context, activity
+- Follow-ups: approvazione del piano; `modules/search.md` nel Task 2

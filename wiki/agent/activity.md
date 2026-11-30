@@ -101,3 +101,4 @@ Log append-only.
 - **Validation:** `uv run pytest` → 165 passed senza Qt; controlli del browser senza problemi rimasti, 162 dimensioni di finestra provate. L'app Electron non esiste ancora; su Windows non è stato verificato niente.
 - **Decisions:** D29 e D30 (dell'utente, 2026-11-16).
 - **Follow-up:** approvazione della spec e scelte S1–S5, poi il piano.
+- **2026-11-30, dopo l'approvazione della spec:** scelte S1–S6 registrate (D31) e piano SP3c scritto (17 task, 4 tappe). Dipendenze npm risolte insieme **senza installarle**: 201 pacchetti, 0 vulnerabilità note, versioni di almeno 14 giorni. Documentazione consultata: Electron non scarica più la sua app con `npm ci` (dalla 42). Misurato sul save reale: la scheda dal file costa 42-66 ms, dalla memoria al massimo 1. Corretto un errore della spec: le etichette sbagliate sono 24, non 8. I test del mockup avevano lasciato aperti 325 processi di Brave: chiusi, e script corretti.

@@ -1,6 +1,6 @@
 # SP3c: app desktop Electron
 
-- **Stato:** scritta il 2026-11-30, **in attesa di approvazione dell'utente**. Le scelte al §13 vanno confermate.
+- **Stato:** approvata dall'utente il 2026-11-30, con le scelte del §13.
 - **Sostituisce:** le spec SP3 e SP3b (interfaccia Qt, cancellata: D28).
 - **Riferimenti:** [spec madre](2026-11-03-fm-x-ray-design.md), [DESIGN.md](../../../DESIGN.md) (stile), [PRODUCT.md](../../../PRODUCT.md), mockup funzionante in [docs/design/mockup](../../design/mockup/index.html).
 - **Dopo:** SP3d (installer per Linux e Windows), poi SP4.
@@ -35,7 +35,7 @@ L'interfaccia Qt era anonima e piena di difetti sfuggiti alla verifica di Claude
 | Design | proposta 2, grafica TV | 2026-11-16 |
 | Ordine | prima l'app completa (SP3c), poi gli installer (SP3d) | 2026-11-16 |
 | Codice | cartella `app/` in questo repo | 2026-11-16 |
-| Test dell'interfaccia | solo unit test; prima di ogni "fatto" Claude prova l'app a mano | 2026-11-16 |
+| Test dell'interfaccia | unit test, più **controlli automatici dell'interfaccia nel repo**, da lanciare prima di ogni "fatto" insieme alla prova a mano (cambia la scelta del 2026-11-16, "solo unit test") | 2026-11-30 |
 | Tabella | righe alternate, hover su tutta la riga, colore | 2026-11-10 |
 | Finestra | si vede bene appena si apre; ricerche salvate chiuse; scheda grande; filtri che si adattano | 2026-11-10 |
 
@@ -51,16 +51,17 @@ Il mockup usa dati inventati. Confronto con `PLAYER_CATALOG` (169 campi), fatto 
 | Stipendio "a settimana" | `contract_wage` senza periodo né valuta | solo il numero compatto; il tooltip dice "save's internal unit, not a currency" (V4) |
 | Club sempre presente | manca per 16.255 giocatori su 126.427 | "–", senza striscia di colore |
 | Nome ed età sempre presenti | mancano per 2 giocatori | "–"; iniziali e cognome vuoti non rompono la scheda |
-| NEW = "non c'era nel save di prima" | il motore conosce solo "corrisponde ora, prima no", e solo per le ricerche salvate | scelta S1 |
-| Colore del club | non esiste | scelta S2 |
-| `pa>=170 Marco` in Ctrl+K | oggi il parser dà errore sulle parole libere | scelta S3 |
+| NEW = "non c'era nel save di prima" | il motore conosce solo "corrisponde ora, prima no", e solo per le ricerche salvate | la regola del motore, per **qualunque** ricerca (S1) |
+| Colore del club | non esiste | colore fisso calcolato da `club_uid`, che **non è quello vero** (S2) |
+| `pa>=170 Marco` in Ctrl+K | oggi il parser dà errore sulle parole libere | le parole libere cercano nel nome o nel club, ovunque (S3) |
 | Filtri: 6 schede scritte a mano | `FILTER_TABS` copre tutti i campi filtrabili | il cassetto si costruisce da `FILTER_TABS`: nessun filtro si perde |
-| 7 viste | `BUILTIN_VIEWS` ha anche "Hidden by FM", più le viste dell'utente | scelta S4 |
-| Righe da 40 px, senza densità | SP3b aveva anche la densità compatta | scelta S5 |
+| 7 viste | `BUILTIN_VIEWS` ha anche "Hidden by FM", più le viste dell'utente | menu "More" (S4) |
+| Righe da 40 px, senza densità | SP3b aveva anche la densità compatta | 40 px, oppure 32 px con "Compact rows" (S5) |
+| Colonna "Room" | non esiste | nuovo campo calcolato `room` = PA − CA, che si può anche ordinare e filtrare |
 | "Careers and saves" e "Settings" nel binario | non esistono schermate da aprire | icone **tolte**; carriere e snapshot si scelgono dal blocco della carriera in alto |
 | LIVE sempre acceso | vero solo se una cartella è seguita | se non si segue niente, al suo posto c'è "Watch folder…" |
 
-**Etichette.** Oggi otto escono sbagliate: "Ca", "Pa", "Uid", "Unique Id", "Height Cm", "Nation Id", "Club Uid", "Loan Parent Club Uid". Le etichette si fanno in un solo posto, `humanize` del dominio, con una tabella di sigle (CA, PA, UID, ID) e le unità tra parentesi: "Height (cm)". Un test controlla **tutti** i campi del catalogo.
+**Etichette.** Oggi sono sbagliate in 24: le 15 posizioni ("Pos Dc" invece di "DC") e nove campi con sigle o unità ("Ca", "Pa", "Uid", "Height Cm", "Second Nation Ids"…). Le etichette si fanno in un solo posto, `field_label` nel dominio, usato da tabella, scheda, filtri e chip: "CA", "UID", "Height (cm)", "DC", "ST". Un test controlla **tutti** i campi.
 
 ## 5. Architettura
 
@@ -96,7 +97,7 @@ flowchart LR
 | `renderer` | schermate React, disegno della mappa, formattazione | filtrare o ordinare giocatori: lo fa il motore |
 | `shared` | tipi del protocollo, usati da tutti e tre | logica |
 
-**Sicurezza:** `contextIsolation` e `sandbox` attivi, `nodeIntegration` spento. CSP senza origini remote, navigazione e nuove finestre bloccate, **nessuna richiesta di rete**. I font (Barlow e Barlow Condensed, licenza OFL) stanno dentro l'app. Il renderer non sceglie mai un percorso: lo fa `main` con le finestre di dialogo del sistema.
+**Sicurezza:** `contextIsolation` e `sandbox` attivi, `nodeIntegration` spento. CSP senza origini remote, navigazione e nuove finestre bloccate, **nessuna richiesta di rete**. I font (Barlow e Barlow Condensed, licenza OFL) stanno dentro l'app. Il renderer non conosce mai un percorso: `main` apre le finestre di dialogo del sistema e gli passa solo un codice usa e getta con il nome del file. `main` accetta messaggi solo dalla pagina dell'app e solo per i metodi consentiti. In produzione la pagina arriva da un protocollo interno (`app://`), non da `file://`, come consiglia la checklist di sicurezza di Electron.
 
 ## 6. Protocollo tra app e motore
 
@@ -119,14 +120,15 @@ flowchart LR
 | `search.page` | altre righe dello stesso `queryId` |
 | `search.new` | quanti e quali giocatori sono NEW in quel risultato; è una richiesta a parte per non rallentare la prima pagina |
 | `search.preview` | per Ctrl+K: totale e i 7 migliori per PA, **senza cambiare** la ricerca in corso |
-| `filters.options` | i valori possibili di un campo a scelta |
-| `player.get` | tutti i campi di un giocatore, la provenienza di ognuno e le 6 aree del radar (`domain.profile`) |
+| `filters.options`, `filters.removeChip` | i valori possibili di un campo a scelta; i filtri che restano togliendo una chip |
+| `player.get` | dalla tabella in memoria (rileggere il file costa 42-66 ms, la memoria al massimo 1): tutti i campi di un giocatore, la provenienza di ognuno e le 6 aree del radar (`domain.profile`) |
 | `map.points` | età e PA di tutti, nell'ordine delle righe dello snapshot, come byte in base64; una volta per snapshot |
 | `map.player` | i dati per il tooltip di un punto |
-| `saved.list`, `saved.save`, `saved.delete` | ricerche salvate, con il numero di NEW |
-| `export.csv` | esporta **tutto** il risultato in corso, non solo la pagina visibile |
+| `saved.list`, `saved.save`, `saved.delete` | ricerche salvate, con il numero di NEW nell'ultimo snapshot |
+| `views.list`, `views.save`, `views.delete` | viste pronte e personali |
+| `export.csv` | esporta **tutte** le righe del risultato in corso, con le colonne della vista aperta, come prima |
 | `import.start` | avvia un import; il risultato arriva come evento |
-| `watch.get`, `watch.set`, `watch.clear`, `watch.suggest` | cartella seguita per carriera e cartelle di FM27 trovate |
+| `watch.get`, `watch.set`, `watch.clear`, `watch.suggest` | cartella seguita per carriera e cartelle di FM27 trovate; si può seguire una cartella oppure **un solo save**, utile se nella stessa cartella ci sono più carriere |
 
 **Eventi:** `import.started`, `import.finished` (con "già importato" se è lo stesso file), `import.failed`.
 
@@ -149,7 +151,9 @@ L'aspetto è quello di `DESIGN.md` e del mockup; qui c'è solo come si comporta.
 - Lo scorrimento ridisegna solo se cambia l'intervallo di righe: altrimenti cancella l'animazione del riordino.
 - Un nuovo ordine o filtro riporta in cima. Il giocatore selezionato resta se è ancora nel risultato, altrimenti si seleziona il primo.
 - Si usa anche da tastiera: frecce, Pag↑/Pag↓, Inizio e Fine.
-- "General" mostra nome, età, posizioni, club, PA, CA e margine di crescita (PA − CA). Valore e scadenza restano in "Contract".
+- "General" mostra nome, età, posizioni, club, PA, CA e `room`. L'ordine di partenza è per PA; a parità conta il CA, poi `uid`, così l'ordine è sempre lo stesso. Valore e scadenza restano in "Contract".
+
+**Menu "More"**, dopo le sette linguette. Contiene "Hidden by FM", le viste personali (eliminabili dopo conferma), "Choose columns…", "Save view…" e "Compact rows", che si ricorda tra un avvio e l'altro. "Choose columns…" apre nel cassetto l'elenco dei campi per gruppo, con una ricerca. "Player" resta sempre la prima colonna.
 
 **Mappa.** Mostra tutti i giocatori per età e PA, con i risultati accesi. Trascinare un riquadro imposta i filtri di età e PA; un clic su un punto apre la scheda. Chi non ha età non compare, e la legenda dice quanti sono. Riga e giocatore selezionato sono gli stessi del tabellone.
 
@@ -178,7 +182,7 @@ L'aspetto è quello di `DESIGN.md` e del mockup; qui c'è solo come si comporta.
 
 ## 8. Leggibilità e layout (difetti già trovati nel mockup)
 
-Tutti corretti nel mockup il 2026-11-30: l'app non deve riportarli.
+Corretti nel mockup il 2026-11-30, tranne dove è scritto: l'app non deve riportarli.
 
 | Difetto | Regola |
 | --- | --- |
@@ -187,6 +191,7 @@ Tutti corretti nel mockup il 2026-11-30: l'app non deve riportarli.
 | Vista "Contract" tagliata fino a 1400 px, e a 1280 impossibile da cliccare | tutte le viste visibili per intero e cliccabili a ogni larghezza |
 | Campo dei filtri tagliato a 720 px (portiere da cercare scorrendo) | si vede intero |
 | Linguette della scheda sotto il bordo a 720 px | sempre visibili |
+| Scritte piccolissime: nel mockup alcune sono ancora a 10-11 px (pallino delle ricerche salvate e tasti) | nell'app nessun testo sotto i 12 px |
 | Radar rimpicciolito con testo a circa 9 px | cambia la disposizione, mai la dimensione del testo (almeno 13 px) |
 | Cassetto più stretto della scheda | la copre esattamente |
 | Ctrl+K ignorava il nome e non proponeva il migliore | il filtro applicato è quello scritto; i suggerimenti sono ordinati per PA |
@@ -210,18 +215,19 @@ Misure del motore sul save reale (126.427 giocatori, 171 colonne compresi i camp
 
 ## 10. Dipendenze nuove
 
-Le installa l'utente. **Versioni e compatibilità si verificano nel piano**: quelle controllate il 2026-11-10 possono essere cambiate.
+Le installa l'utente. Verificate il 2026-11-30 **senza installare niente**. Si usano solo versioni pubblicate da almeno 14 giorni, anche per le dipendenze indirette (`--before=2026-11-16`). Risultato: 201 pacchetti compatibili tra loro e con Node 22.23.3, 0 vulnerabilità note, tutti dal registro ufficiale e con impronta di integrità. Su Linux e Windows nessuno ha script di installazione. Dalla versione 42 Electron **non** scarica più la sua app con `npm ci`: serve `npx install-electron --no`.
 
 | Pacchetto | Perché serve |
 | --- | --- |
-| `electron` | la finestra e l'app desktop |
-| `electron-vite`, `vite`, `@vitejs/plugin-react` | costruiscono main, preload e renderer con un comando |
-| `react`, `react-dom` e i loro tipi | l'interfaccia |
-| `typescript` | controllo dei tipi |
-| `vitest`, `@testing-library/react`, `jsdom` | unit test |
-| un linter per TypeScript (da scegliere nel piano) | lo stesso rigore di Ruff |
+| `electron` 45.3.2 | la finestra e l'app desktop |
+| `electron-vite` 6.0.0, `vite` 8.3.8, `@vitejs/plugin-react` 6.3.0 | costruiscono main, preload e renderer con un comando |
+| `react` e `react-dom` 19.3.1, `@types/react` e `@types/react-dom` 19.3.0, `@types/node` 22.20.5 | l'interfaccia e i tipi |
+| `typescript` 7.0.2 | controllo dei tipi |
+| `vitest` 5.1.0, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2, `jsdom` 31.0.1 | unit test |
+| `@biomejs/biome` 2.6.8 | lint e formato in un solo strumento, come Ruff; non dipende dalla versione di TypeScript |
+| `@fontsource/barlow` e `@fontsource/barlow-condensed` 5.3.0 (OFL-1.1) | i font dentro l'app |
 
-**Non servono:** librerie di animazione (bastano CSS e Web Animations, come nel mockup), di grafici (mappa e radar sono già disegnati), di tabelle (il tabellone virtuale è già scritto) o di gestione dello stato. Lato Python **nessuna dipendenza nuova**.
+**Non servono:** librerie di animazione (bastano CSS e Web Animations, come nel mockup), di grafici (mappa e radar sono già disegnati), di tabelle (il tabellone virtuale è già scritto), di gestione dello stato o per pilotare il browser (Node 22 sa già parlare con Electron). Lato Python **nessuna dipendenza nuova**.
 
 La CI aggiunge Node e, in `app/`, i passi di lint, tipi, test e build, su Linux e Windows.
 
@@ -233,7 +239,13 @@ La CI aggiunge Node e, in `app/`, i passi di lint, tipi, test e build, su Linux 
 - **TypeScript (vitest):** client del motore (risposte fuori ordine, scartate, errori, riavvio), calcolo delle righe visibili, formattazione, geometria di radar e mappa, componenti principali con un motore finto.
 - **Contratto:** esempi JSON condivisi, letti sia da pytest sia da vitest, così i due lati non possono divergere in silenzio.
 
-**A mano, prima di ogni "fatto" sull'interfaccia** (decisione dell'utente). Claude prova l'app Electron vera con il save reale e manda gli screenshot all'utente. Gli screenshot con dati veri stanno solo in `local/`, mai nel repo.
+**Controlli dell'interfaccia, nel repo** (S6). `npm run check:ui` apre l'app Electron **vera** e ripete i controlli del 2026-11-30: rotellina e righe vuote, riordino a lista scorsa, Ctrl+K, contrasto, puntini e dimensione minima del testo, viste e pannelli a ogni larghezza da 1280 a 1920, errori in console. Alla fine non deve restare aperto nessun processo.
+
+- Di norma usa un save **sintetico** con due snapshot, l'unico modo per provare NEW oggi. Con `--real` usa quello vero, e gli screenshot vanno solo in `local/`.
+- `--self-test` inserisce di proposito dei difetti noti e fallisce se i controlli **non** li trovano.
+- Si lanciano a mano prima di ogni "fatto", non nella CI. Un controllo saltato si legge "saltato", mai "superato".
+
+**A mano, prima di ogni "fatto" sull'interfaccia** (decisione dell'utente). I controlli automatici non la sostituiscono: gli screenshot vanno **aperti e guardati**. Claude prova l'app Electron vera con il save reale e manda gli screenshot all'utente. Gli screenshot con dati veri stanno solo in `local/`, mai nel repo.
 
 1. Primo avvio senza finestra salvata; poi riavvio con la posizione ricordata.
 2. 1280×720, 1366×768, 1440×900 e 1920×1080, più una scansione delle larghezze da 1280 a 1920.
@@ -254,17 +266,16 @@ Se un punto non è stato provato, Claude lo scrive invece di dire "fatto". Su Wi
 6. La verifica a mano del §11 è completa, con gli screenshot mandati all'utente, che approva.
 7. La CI è verde su Linux e Windows, nessun file di gioco è tracciato e la wiki è aggiornata.
 
-## 13. Scelte da confermare
+## 13. Scelte confermate dall'utente (2026-11-30)
 
-| N. | Tema | Opzioni | Consiglio |
-| --- | --- | --- | --- |
-| S1 | Cosa vuol dire NEW | **A:** corrisponde alla ricerca di adesso e non corrispondeva nello snapshot precedente, per qualunque ricerca. **B:** non esisteva nello snapshot precedente | **A:** è già la regola delle ricerche salvate e mostra anche chi "diventa" interessante, per esempio chi sale di CA. Contro: con un'età minima nei filtri, un giocatore può diventare NEW solo perché ha compiuto gli anni. Dipende da `uid` (V5, ancora aperta) |
-| S2 | Striscia di colore del club | **A:** colore fisso calcolato dal codice del club, per riconoscere le righe della stessa squadra. **B:** nessuna striscia | **A:** aiuta a leggere e dà colore. Contro: **non sono i colori veri** del club, e una squadra rossa può avere la striscia verde |
-| S3 | Parole libere nella ricerca | **A:** le parole senza operatore cercano nel nome o nel club, anche nella CLI. **B:** solo in Ctrl+K | **A:** una sola grammatica, e Ctrl+K, CLI e ricerche salvate si comportano uguale. Una parola che è il nome di un campo, come `age 20`, continua a dare errore, così un operatore dimenticato non diventa una ricerca a vuoto |
-| S4 | "Hidden by FM" e viste personali | **A:** un menu "More" dopo le 7 linguette, con scelta delle colonne e salvataggio delle viste come nell'app vecchia. **B:** solo le 7 viste del mockup | **A:** non si perde niente. Contro: un pannello in più da disegnare. Con B le viste già salvate restano nel database ma non si vedono |
-| S5 | Densità compatta | **A:** non c'è in SP3c. **B:** torna, con righe da 32 px | **A:** non è nel design approvato; si aggiunge se ne senti la mancanza |
-
-Con S3-A cambia la grammatica di SP2: si aggiornano test, wiki e il messaggio d'errore. Con S4-A servono anche `views.save` e `views.delete` nel protocollo.
+| N. | Tema | Scelta |
+| --- | --- | --- |
+| S1 | NEW | corrisponde alla ricerca di adesso e non corrispondeva nello snapshot importato prima, per qualunque ricerca. Limite accettato: con un'età minima nei filtri, un giocatore può diventare NEW solo perché ha compiuto gli anni |
+| S2 | Striscia del club | colore fisso calcolato da `club_uid`. Limite accettato: non è il colore vero |
+| S3 | Parole libere | cercano nel nome o nel club in tutto il programma, anche da CLI. Parole vicine formano un testo solo. Una parola che è il nome di un campo o un suo alias dà errore, così un operatore dimenticato non diventa una ricerca a vuoto. Le virgolette la trasformano in testo: `"Pace"` trova chi si chiama Pace, e l'errore lo suggerisce |
+| S4 | Viste | menu "More" con "Hidden by FM", viste personali e scelta delle colonne |
+| S5 | Densità compatta | sì, con righe da 32 px |
+| S6 | Controlli automatici dell'interfaccia | nel repo, da lanciare prima di ogni "fatto" |
 
 ## 14. Rischi
 
@@ -272,7 +283,9 @@ Con S3-A cambia la grammatica di SP2: si aggiornano test, wiki e il messaggio d'
 | --- | --- |
 | `uid` non stabile tra save (V5): NEW sbagliati. Oggi nella carriera c'è **un solo snapshot**, quindi NEW non si può ancora provare sul vero | test su dati sintetici; verifica appena c'è un secondo save; calcolo in un solo punto del motore |
 | Due linguaggi che divergono | esempi JSON condivisi (§11) e versione del protocollo |
-| Le versioni di Electron, Vite e TypeScript non vanno d'accordo | si verificano nel piano **prima** di chiedere installazioni |
+| Le versioni di Electron, Vite e TypeScript non vanno d'accordo | si risolvono insieme senza conflitti (§10); che costruiscano davvero l'app si prova nel primo task dell'app |
+| La cartella seguita contiene save di più carriere: finirebbero tutti nella stessa | si può seguire un solo save; la finestra di scelta lo spiega |
+| Su Wayland non c'è uno schermo virtuale: i controlli potrebbero aprire una finestra visibile | si prova prima la modalità senza finestra di Electron; se non basta, i controlli lo dicono prima di aprirla |
 | Barlow reso in modo diverso nella finestra vera o su Windows | regola dei 15 px, e controllo sull'app vera, non solo nel browser di prova |
 | Windows non provato da Claude | la CI copre build e test; la prova a mano la fa l'utente |
 | Impacchettare Python nell'installer | è in SP3d; in SP3c il comando che avvia il motore sta in un solo punto di `main` |
